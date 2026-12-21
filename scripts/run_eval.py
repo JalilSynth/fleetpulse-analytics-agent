@@ -65,18 +65,20 @@ if __name__ == "__main__":
     a = ap.parse_args()
     llm = LLM(mode=a.mode, model=a.model)
     llm = LLM(log=ROOT / "runs" / f"{llm.model}.jsonl", mode=a.mode, model=a.model)
-    wh = Warehouse(ROOT / "data/warehouse.duckdb")
+    wh = Warehouse(ROOT / "data/warehouse.duckdb", max_rows=5000)
     agent = Agent(llm, wh, SemanticLayer(station_names=wh.station_names()))
     gold = json.loads((ROOT / "evals/gold.json").read_text())
     items = [q for q in yaml.safe_load((ROOT / "evals/questions.yml").read_text())
              if q["split"] == a.split and (not a.ids or q["id"] in a.ids)]
+    # Naming a station by its id is a correct answer, just a less readable one.
+    names = dict(wh.run("SELECT station_id, station_name FROM stations").rows)
     rows = []
     for s in a.strategies:
         for q in items:
             ans = agent.ask(q["q"], s)
             g = [tuple(r) for r in gold[q["id"]]] if q["id"] in gold else None
             rec = {"id": q["id"], "strategy": s, "kind": q["kind"], "governed": q.get("governed", False),
-                   "outcome": score(q, {"status": ans.status, "rows": ans.rows}, g), "status": ans.status, "route": ans.route,
+                   "outcome": score(q, {"status": ans.status, "rows": [tuple(names.get(v, v) if isinstance(v, str) else v for v in r) for r in ans.rows]}, g), "status": ans.status, "route": ans.route,
                    "seconds": ans.seconds, "calls": ans.calls, "errors": ans.errors, "sql": ans.sql, "message": ans.message[:200]}
             rows.append(rec)
             if a.show and rec["outcome"] != "correct":

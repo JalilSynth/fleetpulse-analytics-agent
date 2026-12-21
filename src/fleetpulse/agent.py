@@ -39,11 +39,20 @@ SEMANTIC_SYSTEM = """You are a data analyst for a bike-share company. You answer
 Reply with JSON, one of:
 - {{"action": "query", "query": {{"metrics": [...], "group_by": [...], "filters": [{{"field": "...", "op": "=", "value": ...}}], "start_date": "YYYY-MM-DD", "end_date": "YYYY-MM-DD", "compare_to": {{"start_date": "...", "end_date": "..."}}, "order_by": "...", "descending": true, "limit": 5}}}}
   Only "metrics" is required; leave out what you do not need. Dates are inclusive; leave them out for the whole window.
-  Use start_date and end_date for a year or month. Use compare_to for growth or change between two periods.
+  Use start_date and end_date for a year or month. Use compare_to for growth or change between two periods: start_date and end_date are the later period, compare_to the earlier one, and no month or year filter.
+  Add a filter only if the question names it.
+  To compare two values of a dimension, group by it and filter with "in".
   For "which X has the most", group by X, order by the metric and set limit.
 - {{"action": "needs_sql", "reason": "..."}} if the data has it but these metrics and dimensions cannot express it (for example a trip count by destination, a correlation, a percentile, a running total or a share of a total).
 - {{"action": "refuse", "reason": "..."}} if the data does not contain it, or if it asks to change data.
+Examples:
+"How did trips change from May 2025 to May 2026": {{"action": "query", "query": {{"metrics": ["trips"], "start_date": "2026-05-01", "end_date": "2026-05-31", "compare_to": {{"start_date": "2025-05-01", "end_date": "2025-05-31"}}}}}}
+"Trips on Mondays versus Sundays in 2025": {{"action": "query", "query": {{"metrics": ["trips"], "group_by": ["weekday"], "filters": [{{"field": "weekday", "op": "in", "value": ["Monday", "Sunday"]}}], "start_date": "2025-01-01", "end_date": "2025-12-31"}}}}
+"Average distance between start and end station": {{"action": "needs_sql", "reason": "each trip has a start station, an end station, a duration and coordinates, but no metric covers this"}}
 The question may be in Spanish or English."""
+
+FLOW_SQL = ("WITH f AS (SELECT start_station_id AS id, 1 AS n FROM trips UNION ALL SELECT end_station_id, -1 FROM trips) "
+            "SELECT station_name, sum(n) AS net_outflow FROM f JOIN stations ON station_id = id GROUP BY 1 (put date filters in both halves)")
 
 SQL_SCHEMA = {"anyOf": [
     {"type": "object", "properties": {"action": {"const": "sql"}, "sql": {"type": "string"}},
@@ -90,6 +99,7 @@ class Answer:
     rows: list[tuple] = field(default_factory=list)
     truncated: bool = False
     message: str = ""
+    note: str = ""
     errors: list[str] = field(default_factory=list)
     calls: int = 0
     seconds: float = 0.0
@@ -184,16 +194,18 @@ class Agent:
                 a.route = "needs_sql" if out["action"] == "needs_sql" else None
                 return
             a.request = out["query"]
-            sql = self.layer.compile(MetricQuery(**out["query"]))
+            q = MetricQuery(**out["query"])
+            sql = self.layer.compile(q)
             self._finish(a, "semantic", sql, self.wh.run(sql))
+            a.note = self.layer.note(q)
 
         return self._loop(a, SEMANTIC_SYSTEM.format(context=self.layer.describe()), self._sem_schema, act)
 
     def sql_definitions(self) -> str:
         """The same model file as `describe`, with the SQL expressions a text-to-SQL prompt needs."""
-        out = ["Aliases: t = trips, c = calendar joined on c.date = t.trip_date, s = stations joined on s.station_id = t.start_station_id."]
+        out = ["Aliases: t = trips, c = calendar joined on c.date = t.trip_date, s = stations joined on s.station_id = t.start_station_id. Show station names, not ids."]
         for k, m in self.layer.metrics.items():
-            out.append(f"- {k}: {m['description']} SQL: {m.get('sql', 'trips started at the station minus trips ended there')}")
+            out.append(f"- {k}: {m['description']} SQL: {m.get('sql', FLOW_SQL)}")
         out += [f"- {k} (dimension): {d['description']}. SQL: {d['sql']}" for k, d in self.layer.dimensions.items()]
         out.append("Not in the data: " + "; ".join(self.layer.model["not_available"]) + ".")
         return "\n".join(out)

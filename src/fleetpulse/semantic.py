@@ -103,13 +103,38 @@ class SemanticLayer:
         rhs = ", ".join(literal(v) for v in values)
         return f"{self.dimensions[f.field]['sql']} {OPS[f.op]} " + (f"({rhs})" if f.op == "in" else rhs)
 
-    def _window(self, start: dt.date | None, end: dt.date | None) -> tuple[dt.date, dt.date]:
+    def _window(self, start: dt.date | None, end: dt.date | None, strict: bool = False) -> tuple[dt.date, dt.date]:
         s, e = start or self.start, end or self.end
         if s > e:
             raise SemanticError(f"start_date {s} is after end_date {e}.")
-        if s < self.start or e > self.end:
+        # "2026" while the data ends in November means the year so far. A comparison must not be shortened silently.
+        if e < self.start or s > self.end or (strict and (s < self.start or e > self.end)):
             raise SemanticError(f"Data covers {self.start} to {self.end}; asked for {s} to {e}.")
-        return s, e
+        return max(s, self.start), min(e, self.end)
+
+    def note(self, q: MetricQuery) -> str:
+        """Tell the reader when the period asked for is only partly covered."""
+        s, e = q.start_date or self.start, q.end_date or self.end
+        return f"Data covers {self.start} to {self.end}, so the period is partial." if s < self.start or e > self.end else ""
+
+    def _lint(self, q: MetricQuery) -> None:
+        """Requests that would run but cannot mean what was asked. Better an error than a plausible wrong number."""
+        if any(f.field == "date" for f in q.filters):
+            raise SemanticError("Do not filter on 'date'; set start_date and end_date (both inclusive) instead.")
+        fixed = [f.field for f in q.filters if f.op == "="]
+        for f in fixed:
+            if fixed.count(f) > 1:
+                raise SemanticError(f"Two '=' filters on '{f}' can never both hold. Use one filter with op 'in' and a list.")
+            if f in q.group_by:
+                raise SemanticError(f"Grouping by '{f}' while fixing it to one value gives a single group. To compare "
+                                    f"values of '{f}', keep the group_by and use op 'in' with every value, or drop the filter.")
+        if q.compare_to:
+            if {"month", "year"} & {f.field for f in q.filters}:
+                raise SemanticError("With compare_to, set the two periods only with the dates; remove the month or year filters.")
+            if not q.start_date or not q.end_date:
+                raise SemanticError("compare_to needs start_date and end_date for the later period.")
+            if q.compare_to.start_date >= q.start_date:
+                raise SemanticError("start_date and end_date must be the later period and compare_to the earlier one; swap them.")
 
     # -- compilation ----------------------------------------------------------------------------------
     def compile(self, q: MetricQuery) -> str:
@@ -121,7 +146,8 @@ class SemanticLayer:
             raise SemanticError("Repeated metric or dimension.")
         if q.order_by and q.order_by not in q.metrics + q.group_by:
             raise SemanticError(f"order_by must be one of the requested columns: {', '.join(q.metrics + q.group_by)}.")
-        win = self._window(q.start_date, q.end_date)
+        self._lint(q)
+        win = self._window(q.start_date, q.end_date, strict=q.compare_to is not None)
         conds = [self._filter(f) for f in q.filters]
         if q.compare_to:
             return self._compile_compare(q, win, conds)
@@ -177,7 +203,7 @@ class SemanticLayer:
         if {"date", "month", "year"} & set(q.group_by):
             raise SemanticError("compare_to already compares two periods; do not group by date, month or year.")
         m = q.metrics[0]
-        prev = self._window(q.compare_to.start_date, q.compare_to.end_date)
+        prev = self._window(q.compare_to.start_date, q.compare_to.end_date, strict=True)
         keys = ", ".join(q.group_by)
         join = f"FULL JOIN previous b USING ({keys})" if keys else "CROSS JOIN previous b"
         if q.order_by and q.order_by not in q.group_by:

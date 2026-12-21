@@ -227,6 +227,7 @@ function drawAnswer(a: Answer) {
       a.route === "semantic" ? "The model picked the metric; the semantic layer wrote the query." : "No governed metric fits, so the model wrote this query. Check it before relying on it.");
     const n = a.seconds ? ` ${a.seconds.toFixed(0)} s of model time on 4 CPU cores.` : "";
     route.append(n);
+    if (a.note) parts.push(el("p", { class: "note", text: a.note }));
     parts.push(route);
   }
   if (a.sql) parts.push(el("details", {}, el("summary", { text: "Show the SQL" }), el("pre", { text: a.sql })));
