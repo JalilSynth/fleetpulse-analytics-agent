@@ -22,7 +22,7 @@ interface Dashboard {
 type Cell = string | number | boolean | null;
 interface Answer {
   question: string; status: "answered" | "refused" | "failed"; route: string | null; sql: string | null;
-  columns: string[]; rows: Cell[][]; message: string; note: string; seconds: number;
+  columns: string[]; rows: Cell[][]; message: string; note: string; outcome?: string; seconds: number;
 }
-interface StrategyScore { answerable: number; correct: number; wrong: number; declined: number; must_refuse: number; refused_ok: number }
+interface StrategyScore { answerable: number; correct: number; wrong: number; declined: number; must_refuse: number; refused_ok: number; by_kind: Record<string, string> }
 interface Evaluation { model: string; summary: Record<string, StrategyScore> }

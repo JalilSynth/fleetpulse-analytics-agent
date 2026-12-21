@@ -244,6 +244,8 @@ function drawAnswer(a) {
             parts.push(el("p", { class: "note", text: a.note }));
         parts.push(route);
     }
+    if (a.outcome && a.outcome !== "correct")
+        parts.push(el("p", { class: "note", text: "The evaluation marked this answer as incorrect. It is shown on purpose." }));
     if (a.sql)
         parts.push(el("details", {}, el("summary", { text: "Show the SQL" }), el("pre", { text: a.sql })));
     out.replaceChildren(...parts);
@@ -280,6 +282,13 @@ async function ask(question) {
     }
     btn.disabled = false;
 }
+const KINDS = {
+    kpi: "Single figures", group: "Breakdowns", rank: "Rankings", governed: "Company-defined terms", weather: "Weather effects",
+    flow: "Station balance", advanced: "Questions outside the metrics", compare: "Growth between periods",
+};
+function kindTable(by) {
+    return el("table", { style: "margin-top:14px" }, el("thead", {}, el("tr", {}, el("th", { text: "Type of question (method used here)" }), el("th", { text: "Correct" }))), el("tbody", {}, ...Object.entries(KINDS).filter(([k]) => by[k]).map(([k, label]) => el("tr", {}, el("td", { text: label }), el("td", { text: by[k].replace("/", " of ") })))));
+}
 function drawEvals() {
     if (!EV) {
         $("evalsub").textContent = "No evaluation results yet.";
@@ -298,7 +307,7 @@ function drawEvals() {
             if (v)
                 bar.append(el("i", { style: `flex:${v} 0 0;background:${bg};color:${ink}`, text: String(v) }));
         return [el("div", { class: "row" }, el("span", { text: label }), el("span", { text: `declines ${r.refused_ok} of ${m}` })), bar];
-    }), el("p", { class: "note", text: "Scored by running each query and comparing the result with a hand-written one." }));
+    }), el("p", { class: "note", text: "Scored by running each query and comparing the result with a hand-written one." }), kindTable(summary.hybrid.by_kind));
 }
 async function main() {
     const get = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);

@@ -23,3 +23,13 @@ Panel de operación de una flota de bicis compartidas (Citi Bike NYC, 92,043,618
 ## Cómo correr
 `python scripts/download.py && python scripts/build_warehouse.py && python scripts/build_dashboard_data.py`;
 modelo: llama-server (Qwen3-4B-Instruct-2507 Q4_K_M de Docker Hub `ai/qwen3`) en :8080; `scripts/run_eval.py`; `uvicorn fleetpulse.server:app`.
+
+## Resultados (21 dic 2026; fuente: results/eval_test_*.json y results/alert_backtest.json)
+Qwen3-4B en 4 CPU, 56 preguntas de prueba con prompts congelados. De 46 contestables (correctas / equivocadas / declinadas):
+SQL libre con esquema 26/19/1; SQL con definiciones 31/12/3; solo capa semántica 29/6/11; híbrido (el de la app) 31/8/7. Las 4 declinan 10 de 10 preguntas imposibles o peligrosas.
+La capa semántica no sube el acierto frente a dar las definiciones en el prompt; baja las respuestas equivocadas (12 a 8), diferencia no concluyente con 46 preguntas.
+Alertas: error mediano 8.5% contra 14.5% de la regla semanal; detecta 77% de caídas inyectadas de 40% (1% la semanal), con 29 alertas en 550 días.
+
+## Pendientes
+- Amo: activar GitHub Pages (Settings > Pages > Source: GitHub Actions) para tener demo en línea.
+- Mejoras posibles: comparaciones entre periodos (1 de 5), regla de agrupar demasiado estricta, probar un modelo mayor con preguntas nuevas.
