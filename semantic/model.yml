@@ -1,0 +1,87 @@
+# Governed definitions. The agent, the dashboard and the alerts all compile from this file,
+# so "utilisation of e-bikes" means one thing everywhere.
+data_window: {start: 2024-12-01, end: 2026-11-30}
+
+metrics:
+  trips:
+    label: Trips
+    description: Number of trips started.
+    sql: count(*)
+    format: integer
+    synonyms: [rides, viajes, demand, volume, usage]
+  trips_per_day:
+    label: Trips per day
+    description: Trips started divided by the number of days with at least one trip in the group.
+    sql: count(*) / count(DISTINCT t.trip_date)
+    format: integer
+    synonyms: [average daily trips, viajes por dia, daily ridership]
+  member_share:
+    label: Member share
+    description: Share of trips made by annual members (the rest are casual riders).
+    sql: avg((t.rider_type = 'member')::INT)
+    format: percent
+    synonyms: [subscriber share, porcentaje de miembros]
+  casual_trips:
+    label: Casual trips
+    description: Trips by riders without a membership.
+    sql: count(*) FILTER (t.rider_type = 'casual')
+    format: integer
+    synonyms: [non-member trips, viajes casuales]
+  ebike_share:
+    label: E-bike share
+    description: Share of trips made on electric bikes.
+    sql: avg((t.bike_type = 'electric')::INT)
+    format: percent
+    synonyms: [electric share, porcentaje de bicis electricas]
+  median_duration_min:
+    label: Median trip (min)
+    description: Typical trip length in minutes. The median is the governed "average trip length" because a few unreturned bikes distort the mean.
+    sql: median(t.duration_min) FILTER (NOT t.is_incident)
+    format: decimal
+    synonyms: [average trip length, typical duration, duracion tipica, how long]
+  incident_trips:
+    label: Incident trips
+    description: Trips with no recorded end station or lasting 24 hours or more (possible loss, theft or dock fault).
+    sql: count(*) FILTER (t.is_incident)
+    format: integer
+    synonyms: [lost bikes, unreturned bikes, incidentes, never docked]
+  incident_rate:
+    label: Incidents per 10k trips
+    description: Incident trips per 10,000 trips.
+    sql: 10000.0 * count(*) FILTER (t.is_incident) / count(*)
+    format: decimal
+    synonyms: [loss rate, tasa de incidentes]
+  active_stations:
+    label: Active stations
+    description: Stations with at least one trip started.
+    sql: count(DISTINCT t.start_station_id)
+    format: integer
+    synonyms: [stations in use, estaciones activas]
+  net_outflow:
+    label: Net outflow
+    description: Trips started minus trips ended at a station. Positive means the station drains and needs bikes delivered; negative means it fills up. Only by station, optionally with filters.
+    kind: station_flow
+    format: integer
+    synonyms: [imbalance, rebalancing need, desbalance, runs out of bikes]
+
+dimensions:
+  date: {sql: c.date, description: Calendar day}
+  month: {sql: c.year_month, description: "Calendar month as 'YYYY-MM'"}
+  year: {sql: c.year, description: Calendar year (2024 and 2026 are partial)}
+  weekday: {sql: c.weekday, description: "'Monday' to 'Sunday'"}
+  day_type: {sql: "CASE WHEN c.is_weekend THEN 'weekend' ELSE 'weekday' END", description: "'weekday' or 'weekend'"}
+  holiday: {sql: c.holiday, description: "US federal holiday name, null on normal days"}
+  hour: {sql: t.start_hour, description: Start hour 0-23}
+  rider_type: {sql: t.rider_type, description: "'member' or 'casual'"}
+  bike_type: {sql: t.bike_type, description: "'electric' or 'classic'"}
+  station: {sql: s.station_name, description: "Start station name, e.g. 'W 21 St & 6 Ave'"}
+  rain: {sql: "CASE WHEN c.rain_mm >= 10 THEN 'heavy' WHEN c.rain_mm >= 1 THEN 'light' ELSE 'dry' END", description: "'dry' (<1 mm), 'light' (1-10 mm) or 'heavy' (>=10 mm) rain that day"}
+  temp_band: {sql: "CASE WHEN c.temp_max_c < 5 THEN 'cold' WHEN c.temp_max_c < 20 THEN 'mild' WHEN c.temp_max_c < 30 THEN 'warm' ELSE 'hot' END", description: "Daily high: 'cold' (<5 C), 'mild' (5-20), 'warm' (20-30) or 'hot' (>=30)"}
+
+not_available:
+  - revenue, prices, cost or profit
+  - rider age, gender, name or any personal data
+  - bike ids, battery level or maintenance history
+  - live dock availability
+  - weather or trips outside the data window, and forecasts
+  - boroughs or neighbourhoods

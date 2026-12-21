@@ -1,0 +1,10 @@
+{
+  "trips": 92043618,
+  "stations": 2474,
+  "days_without_trips": 1,
+  "days_without_weather": 0,
+  "trips_unknown_start_station": 55657,
+  "trips_without_end_station": 286909,
+  "trips_unknown_duration": 1619,
+  "duplicate_station_names": 13
+}

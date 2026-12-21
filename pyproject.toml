@@ -1,0 +1,19 @@
+[project]
+name = "fleetpulse"
+version = "0.1.0"
+description = "Operations dashboard and evaluated data agent over 92M real bike-share trips"
+requires-python = ">=3.11"
+dependencies = ["duckdb>=1.4", "sqlglot>=26", "pydantic>=2", "pyyaml", "httpx", "holidays", "numpy", "fastapi", "uvicorn"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+fleetpulse = ["*.sql"]

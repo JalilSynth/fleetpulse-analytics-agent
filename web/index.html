@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FleetPulse: bike-share operations</title>
+<meta name="description" content="Operations dashboard and evaluated data agent over 92 million real Citi Bike trips.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><h1>FleetPulse</h1><p id="window"></p></div>
+  <div class="controls">
+    <label>Month <select id="month"></select></label>
+    <div class="seg" id="slice" role="group" aria-label="Trips included"></div>
+  </div>
+</header>
+<main>
+  <section id="kpis" class="kpis" aria-label="Key figures for the month"></section>
+
+  <section class="panel wide">
+    <div class="head"><div><h2>Daily trips against what the weather predicts</h2>
+      <p>All riders. The expected value comes from a model fitted only on earlier days: temperature, rain, snow, weekday, season.</p></div>
+      <div class="seg" id="range" role="group" aria-label="Time range"></div></div>
+    <div class="legend"><span><i class="k line"></i>Trips</span><span><i class="k dash"></i>Expected</span><span><i class="k dot"></i>Alert</span></div>
+    <div id="daily" class="chart"></div>
+  </section>
+  <section class="panel side">
+    <div class="head"><div><h2>Alerts</h2><p id="alertsub"></p></div></div>
+    <ol id="alerts" class="alerts" tabindex="0"></ol>
+  </section>
+
+  <section class="panel agent">
+    <div class="head"><div><h2>Ask the data</h2><p id="mode"></p></div></div>
+    <form id="ask"><input id="q" maxlength="300" autocomplete="off" aria-label="Question"><button>Ask</button></form>
+    <div id="chips" class="chips"></div>
+    <div id="answer" class="answer" aria-live="polite"></div>
+  </section>
+  <section class="panel evals">
+    <div class="head"><div><h2>Can you trust the answers?</h2><p id="evalsub"></p></div></div>
+    <div id="evals"></div>
+  </section>
+
+  <section class="panel half">
+    <div class="head"><div><h2>When people ride</h2><p id="heatsub"></p></div></div>
+    <div id="heat" class="chart"></div>
+  </section>
+  <section class="panel half">
+    <div class="head"><div><h2>Stations that drain and fill</h2><p id="mapsub"></p></div></div>
+    <div class="legend"><span><i class="k dot drain"></i>Drains: needs bikes</span><span><i class="k dot fill"></i>Fills: needs docks</span></div>
+    <div id="map" class="chart"></div>
+  </section>
+  <section class="panel full">
+    <div class="head"><div><h2>Station list</h2><p id="stsub"></p></div><input id="find" placeholder="Find a station" aria-label="Find a station"></div>
+    <div class="tablewrap" tabindex="0"><table id="stations"></table></div>
+  </section>
+</main>
+<footer id="foot"></footer>
+<div id="tip" role="status" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

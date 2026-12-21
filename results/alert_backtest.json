@@ -1,0 +1,319 @@
+{
+  "days_scored": 550,
+  "alerts": 29,
+  "z_limit": 3.5,
+  "median_abs_pct_error": 0.085,
+  "median_abs_pct_error_last_week": 0.1446,
+  "last_week_threshold_same_budget_log": 1.097,
+  "injected_days": 150,
+  "recall_by_drop": {
+    "20%": {
+      "weather_aware": 0.053,
+      "vs_last_week": 0.013
+    },
+    "30%": {
+      "weather_aware": 0.36,
+      "vs_last_week": 0.007
+    },
+    "40%": {
+      "weather_aware": 0.767,
+      "vs_last_week": 0.013
+    },
+    "50%": {
+      "weather_aware": 0.98,
+      "vs_last_week": 0.06
+    }
+  },
+  "alerts_fired": [
+    {
+      "date": "2025-05-31",
+      "trips": 149902,
+      "expected": 92974,
+      "z": 4.5,
+      "tmax": 19.4,
+      "rain": 11.7,
+      "snow": 0.0,
+      "holiday": null
+    },
+    {
+      "date": "2025-08-20",
+      "trips": 92998,
+      "expected": 123985,
+      "z": -3.57,
+      "tmax": 21.1,
+      "rain": 13.0,
+      "snow": 0.0,
+      "holiday": null
+    },
+    {
+      "date": "2025-09-04",
+      "trips": 181816,
+      "expected": 134245,
+      "z": 3.52,
+      "tmax": 25.0,
+      "rain": 10.2,
+      "snow": 0.0,
+      "holiday": null
+    },
+    {
+      "date": "2025-10-30",
+      "trips": 76426,
+      "expected": 109453,
+      "z": -4.16,
+      "tmax": 17.2,
+      "rain": 46.5,
+      "snow": 0.0,
+      "holiday": null
+    },
+    {
+      "date": "2025-11-27",
+      "trips": 45282,
+      "expected": 63517,
+      "z": -4.16,
+      "tmax": 9.4,
+      "rain": 0.0,
+      "snow": 0.0,
+      "holiday": "Thanksgiving Day"
+    },
+    {
+      "date": "2025-12-14",
+      "trips": 24157,
+      "expected": 40602,
+      "z": -6.83,
+      "tmax": 0.6,
+      "rain": 13.0,
+      "snow": 74.0,
+      "holiday": null
+    },
+    {
+      "date": "2025-12-21",
+      "trips": 57868,
+      "expected": 79252,
+      "z": -3.56,
+      "tmax": 7.8,
+      "rain": 0.0,
+      "snow": 0.0,
+      "holiday": null
+    },
+    {
+      "date": "2025-12-25",
+      "trips": 25536,
+      "expected": 47320,
+      "z": -6.77,
+      "tmax": 9.4,
+      "rain": 0.0,
+      "snow": 0.0,
+      "holiday": "Christmas Day"
+    },
+    {
+      "date": "2025-12-27",
+      "trips": 12871,
+      "expected": 25967,
+      "z": -7.57,
+      "tmax": -0.6,
+      "rain": 5.6,
+      "snow": 66.0,
+      "holiday": null
+    },
+    {
+      "date": "2025-12-28",
+      "trips": 23502,
+      "expected": 34902,
+      "z": -4.2,
+      "tmax": 3.9,
+      "rain": 0.0,
+      "snow": 0.0,
+      "holiday": null
+    },
+    {
+      "date": "2026-01-02",
+      "trips": 46355,
+      "expected": 66836,
+      "z": -4.03,
+      "tmax": -1.1,
+      "rain": 0.0,
+      "snow": 0.0,
+      "holiday": null
+    },
+    {
+      "date": "2026-01-25",
+      "trips": 3053,
+      "expected": 18283,
+      "z": -16.92,
+      "tmax": -5.6,
+      "rain": 45.7,
+      "snow": 290.0,
+      "holiday": null
+    },
+    {
+      "date": "2026-01-26",
+      "trips": 6067,
+      "expected": 44112,
+      "z": -17.9,
+      "tmax": -2.8,
+      "rain": 0.5,
+      "snow": 0.0,
+      "holiday": null
+    },
+    {
+      "date": "2026-01-27",
+      "trips": 16195,
+      "expected": 43304,
+      "z": -9.05,
+      "tmax": -5.6,
+      "rain": 0.0,
+      "snow": 0.0,
+      "holiday": null
+    },
+    {
+      "date": "2026-01-28",
+      "trips": 20779,
+      "expected": 42802,
+      "z": -6.63,
+      "tmax": -5.0,
+      "rain": 0.0,
+      "snow": 0.0,
+      "holiday": null
+    },
+    {
+      "date": "2026-01-29",
+      "trips": 22662,
+      "expected": 41408,
+      "z": -5.56,
+      "tmax": -5.0,
+      "rain": 0.0,
+      "snow": 0.0,
+      "holiday": null
+    },
+    {
+      "date": "2026-01-30",
+      "trips": 20586,
+      "expected": 33896,
+      "z": -4.53,
+      "tmax": -7.8,
+      "rain": 0.0,
+      "snow": 0.0,
+      "holiday": null
+    },
+    {
+      "date": "2026-01-31",
+      "trips": 18529,
+      "expected": 34582,
+      "z": -5.63,
+      "tmax": -4.4,
+      "rain": 0.0,
+      "snow": 0.0,
+      "holiday": null
+    },
+    {
+      "date": "2026-02-01",
+      "trips": 15965,
+      "expected": 28973,
+      "z": -5.19,
+      "tmax": -4.4,
+      "rain": 0.0,
+      "snow": 0.0,
+      "holiday": null
+    },
+    {
+      "date": "2026-02-07",
+      "trips": 18732,
+      "expected": 33723,
+      "z": -4.88,
+      "tmax": -2.8,
+      "rain": 0.0,
+      "snow": 0.0,
+      "holiday": null
+    },
+    {
+      "date": "2026-02-22",
+      "trips": 19037,
+      "expected": 31616,
+      "z": -4.06,
+      "tmax": 3.9,
+      "rain": 21.1,
+      "snow": 224.0,
+      "holiday": null
+    },
+    {
+      "date": "2026-02-23",
+      "trips": 0,
+      "expected": 21314,
+      "z": -77.23,
+      "tmax": 1.7,
+      "rain": 26.9,
+      "snow": 277.0,
+      "holiday": null
+    },
+    {
+      "date": "2026-02-24",
+      "trips": 13135,
+      "expected": 37941,
+      "z": -8.09,
+      "tmax": -0.6,
+      "rain": 0.0,
+      "snow": 0.0,
+      "holiday": null
+    },
+    {
+      "date": "2026-03-12",
+      "trips": 60100,
+      "expected": 100727,
+      "z": -3.87,
+      "tmax": 17.2,
+      "rain": 2.0,
+      "snow": 0.0,
+      "holiday": null
+    },
+    {
+      "date": "2026-08-23",
+      "trips": 161326,
+      "expected": 93180,
+      "z": 5.17,
+      "tmax": 26.7,
+      "rain": 24.4,
+      "snow": 0.0,
+      "holiday": null
+    },
+    {
+      "date": "2026-09-26",
+      "trips": 63125,
+      "expected": 90279,
+      "z": -3.7,
+      "tmax": 16.1,
+      "rain": 25.1,
+      "snow": 0.0,
+      "holiday": null
+    },
+    {
+      "date": "2026-09-27",
+      "trips": 33335,
+      "expected": 77617,
+      "z": -8.58,
+      "tmax": 17.2,
+      "rain": 40.1,
+      "snow": 0.0,
+      "holiday": null
+    },
+    {
+      "date": "2026-10-11",
+      "trips": 38617,
+      "expected": 72988,
+      "z": -6.94,
+      "tmax": 15.6,
+      "rain": 46.7,
+      "snow": 0.0,
+      "holiday": null
+    },
+    {
+      "date": "2026-11-26",
+      "trips": 14775,
+      "expected": 38405,
+      "z": -10.91,
+      "tmax": 11.1,
+      "rain": 55.4,
+      "snow": 0.0,
+      "holiday": "Thanksgiving Day"
+    }
+  ]
+}
