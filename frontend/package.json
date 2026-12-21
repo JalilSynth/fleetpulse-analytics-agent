@@ -1,0 +1,6 @@
+{
+  "name": "fleetpulse-web",
+  "private": true,
+  "scripts": { "build": "tsc", "check": "tsc --noEmit" },
+  "devDependencies": { "typescript": "^5.9.0" }
+}

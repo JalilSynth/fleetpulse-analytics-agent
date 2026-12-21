@@ -1,0 +1,7 @@
+{
+  "compilerOptions": {
+    "target": "ES2022", "lib": ["ES2022", "DOM", "DOM.Iterable"], "module": "none", "moduleDetection": "legacy",
+    "strict": true, "noUnusedLocals": true, "outDir": "../web", "removeComments": false
+  },
+  "files": ["types.d.ts", "app.ts"]
+}

@@ -15,3 +15,9 @@ jobs:
           python-version: "3.12"
       - run: pip install -e ".[dev]"
       - run: pytest -q
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Type-check the front end and confirm web/app.js is its build
+        working-directory: frontend
+        run: npm ci && npm run build && git diff --exit-code ../web/app.js
