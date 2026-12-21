@@ -2,6 +2,8 @@
 
 An operations dashboard for a bike-share fleet, with a data agent whose answers are measured. Built on 92,043,618 real Citi Bike trips (New York, December 2024 to November 2026) and NOAA weather.
 
+**[Live dashboard](https://jalilsynth.github.io/fleetpulse-analytics-agent/)** (the agent's answers there are recorded; run it locally to ask your own).
+
 ![Dashboard](docs/dashboard.png)
 
 ## The problem

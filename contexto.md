@@ -31,5 +31,5 @@ La capa semántica no sube el acierto frente a dar las definiciones en el prompt
 Alertas: error mediano 8.5% contra 14.5% de la regla semanal; detecta 77% de caídas inyectadas de 40% (1% la semanal), con 29 alertas en 550 días.
 
 ## Pendientes
-- Amo: activar GitHub Pages (Settings > Pages > Source: GitHub Actions) para tener demo en línea.
+- Demo en línea: https://jalilsynth.github.io/fleetpulse-analytics-agent/ (hecho el 21 dic).
 - Mejoras posibles: comparaciones entre periodos (1 de 5), regla de agrupar demasiado estricta, probar un modelo mayor con preguntas nuevas.
